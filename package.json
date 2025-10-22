@@ -1,5 +1,5 @@
 {
-  "name": "ExcalidrawClone",
+  "name": "draw-app",
   "private": true,
   "scripts": {
     "build": "turbo run build",
