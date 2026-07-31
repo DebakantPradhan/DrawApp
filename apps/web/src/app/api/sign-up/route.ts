@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 			const newUser = new UserModel({
 				username,
 				email,
-				hashedPassword,
+				password: hashedPassword,
 				verifyCode: otp,
 				verifyCodeExpiry: otpExpiry,
 				isVerified: false,
