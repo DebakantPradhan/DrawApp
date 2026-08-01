@@ -20,43 +20,22 @@ import mongoose, { Schema, Document } from 'mongoose';
 export interface User extends Document {
 	username: string;
 	email: string;
-	password: string;
-	verifyCode: string;
-	verifyCodeExpiry: Date;
+	password?: string;
+	verifyCode?: string;
+	verifyCodeExpiry?: Date;
 	isVerified: boolean;
-	
+	provider: string; // "credentials" | "google" | "github"
 }
 
 // Updated User schema
 const UserSchema: Schema<User> = new mongoose.Schema({
-	username: {
-		type: String,
-		required: [true, 'Username is required'],
-		trim: true,
-		unique: true,
-	},
-	email: {
-		type: String,
-		required: [true, 'Email is required'],
-		unique: true,
-		match: [/.+\@.+\..+/, 'Please use a valid email address'],
-	},
-	password: {
-		type: String,
-		required: [true, 'Password is required'],
-	},
-	verifyCode: {
-		type: String,
-		required: [true, 'Verify Code is required'],
-	},
-	verifyCodeExpiry: {
-		type: Date,
-		required: [true, 'Verify Code Expiry is required'],
-	},
-	isVerified: {
-		type: Boolean,
-		default: false,
-	}
+	username: { type: String, required: true, trim: true, unique: true },
+	email: { type: String, required: true, unique: true, match: [/.+\@.+\..+/, 'Invalid email'] },
+	password: { type: String, required: false },
+	verifyCode: { type: String, required: false },
+	verifyCodeExpiry: { type: Date, required: false },
+	isVerified: { type: Boolean, default: false },
+	provider: { type: String, enum: ['credentials', 'google', 'github'], default: 'credentials' },
 });
 
 const UserModel =

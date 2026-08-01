@@ -77,16 +77,40 @@ export const authOptions: NextAuthOptions = {
 	// 	signOut: '/auth/signout',
 	// },
 	callbacks: {
-		async jwt({ token, user }) {
+		async signIn({ user, account }) {
+			if (account?.provider === 'google' || account?.provider === 'github') {
+				await dbConnect();
+				const existing = await UserModel.findOne({ email: user.email });
+
+				if (!existing) {
+					const base = user.email?.split('@')[0] || 'user';
+					let username = base,
+						suffix = 0;
+					while (await UserModel.findOne({ username })) username = `${base}${++suffix}`;
+
+					await UserModel.create({
+						username,
+						email: user.email,
+						isVerified: true, // OAuth = provider already verified it
+						provider: account.provider,
+					});
+				} else if (existing.password && !existing.isVerified) {
+					// unverified Credentials account exists with this email — block silent takeover
+					return false;
+				}
+			}
+			return true;
+		},
+		async jwt({ token, user, account }) {
 			if (user) {
-				token.id = user.id;
+				await dbConnect();
+				const dbUser = await UserModel.findOne({ email: user.email });
+				token.id = String(dbUser?._id);
 			}
 			return token;
 		},
 		async session({ session, token }) {
-			if (session.user && token) {
-				session.user.id = token.id as string;
-			}
+			if (session.user && token) session.user.id = token.id as string;
 			return session;
 		},
 	},

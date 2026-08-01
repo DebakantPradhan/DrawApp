@@ -11,5 +11,10 @@ export const signInSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+export const CreateRoomSchema = z.object({
+  slug: z.string().min(3),
+});
+
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
+export type CreateRoomInput = z.infer<typeof CreateRoomSchema>;

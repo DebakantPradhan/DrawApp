@@ -16,7 +16,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@repo/zod-validation": "workspace:*",
+    
     "@types/ws": "^8.18.1",
+    "dotenv": "^17.4.2",
+    
     "ws": "^8.18.3"
   }
 }

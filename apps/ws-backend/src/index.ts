@@ -1,5 +1,6 @@
 import { WebSocketServer } from 'ws';
 import jwt from 'jsonwebtoken';
+import "dotenv/config";
 
 const wss = new WebSocketServer({ port: 8080 });
 
