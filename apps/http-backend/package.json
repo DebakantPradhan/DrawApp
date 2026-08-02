@@ -11,16 +11,19 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
+    "@types/express": "^5.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
     "zod": "^4.1.12"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@repo/db": "workspace:*",
     "@repo/zod-validation": "workspace:*",
-    "@types/express": "^5.0.3",
     "dotenv": "^17.4.2",
     "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
     "resend": "^6.4.0"
   }
 }

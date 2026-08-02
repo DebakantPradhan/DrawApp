@@ -23,6 +23,7 @@
   "dependencies": {
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.15.3",
+    "dotenv": "^17.4.2",
     "jsonwebtoken": "^9.0.3"
   }
 }
