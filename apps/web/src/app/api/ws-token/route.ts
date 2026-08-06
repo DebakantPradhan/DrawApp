@@ -2,7 +2,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../auth/[...nextauth]/options';
 import jwt from 'jsonwebtoken';
-import { WS_JWT_SECRET } from '@repo/zod-validation';
+import { WS_JWT_SECRET } from '@repo/zod-validation/config';
 
 export async function GET() {
   const session = await getServerSession(authOptions);

@@ -5,6 +5,7 @@
 // export const prismaClient = g.prisma ?? new PrismaClient();
 // if (process.env.NODE_ENV !== "production") g.prisma = prismaClient;
 
+import "dotenv/config"
 import { PrismaClient } from "../generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 

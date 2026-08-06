@@ -1,7 +1,7 @@
 // apps/ws-backend/src/index.ts
 import { WebSocketServer, WebSocket } from 'ws';
 import jwt from 'jsonwebtoken';
-import { WS_JWT_SECRET } from '@repo/zod-validation';
+import { WS_JWT_SECRET } from '@repo/zod-validation/config';
 
 interface AuthedSocket extends WebSocket {
   userId?: string;

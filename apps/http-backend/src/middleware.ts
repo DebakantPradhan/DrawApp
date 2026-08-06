@@ -1,7 +1,7 @@
 // apps/http-backend/src/middleware.ts
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { WS_JWT_SECRET } from "@repo/zod-validation";
+import { WS_JWT_SECRET } from "@repo/zod-validation/config";
 
 export interface AuthedRequest extends Request {
   userId?: string;

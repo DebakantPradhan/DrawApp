@@ -1,6 +1,6 @@
 // apps/http-backend/src/index.ts
 import express from "express";
-import { authMiddleware, AuthedRequest } from "./middleware";
+import { authMiddleware, AuthedRequest } from "./middleware.js";
 import { prismaClient } from "@repo/db/client";
 import { CreateRoomSchema } from "@repo/zod-validation";
 
