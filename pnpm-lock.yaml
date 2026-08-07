@@ -134,6 +134,9 @@ importers:
 
   apps/ws-backend:
     dependencies:
+      '@repo/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@repo/zod-validation':
         specifier: workspace:*
         version: link:../../packages/zodValidation

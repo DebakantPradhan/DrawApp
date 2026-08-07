@@ -1,38 +1,70 @@
-// apps/ws-backend/src/index.ts
-import { WebSocketServer, WebSocket } from 'ws';
-import jwt from 'jsonwebtoken';
-import { WS_JWT_SECRET } from '@repo/zod-validation/config';
-
-interface AuthedSocket extends WebSocket {
-  userId?: string;
-}
+import { WebSocketServer } from "ws";
+import { AuthedWs, WsMsg } from "./types.js";
+import { verifyToken, getTokenFromUrl } from "./auth.js";
+import { broadcaster } from "./broadcaster.js";
+import { getRoomIdBySlug } from "./roomAccess.js";
+import { prismaClient } from "@repo/db/client";
 
 const wss = new WebSocketServer({ port: 8080 });
 
-wss.on('connection', (ws: AuthedSocket, req) => {
-  const url = new URL(req.url || '', `http://${req.headers.host}`);
-  const token = url.searchParams.get('token');
+wss.on("connection", (ws: AuthedWs, req) => {
+  const token = getTokenFromUrl(req.url);
+  const decoded = verifyToken(token);
 
-  if (!token) {
-    ws.close(4001, 'Missing token');
+  if (!decoded) {
+    ws.close(4001, "unauthorized");
     return;
   }
+  ws.userId = decoded.userId;
 
-  try {
-    const payload = jwt.verify(token, WS_JWT_SECRET) as { sub: string };
-    ws.userId = payload.sub;
-  } catch {
-    ws.close(4002, 'Invalid or expired token');
-    return;
-  }
+  ws.on("message", async (raw) => {
+    let msg: WsMsg;
+    try {
+      msg = JSON.parse(raw.toString());
+    } catch {
+      return;
+    }
 
-  ws.send(JSON.stringify({ type: 'authenticated', userId: ws.userId }));
-
-  ws.on('message', (data) => {
-    wss.clients.forEach((client) => {
-      if (client !== ws && client.readyState === WebSocket.OPEN) {
-        client.send(data.toString());
+    switch (msg.type) {
+      case "join_room": {
+        const roomId = await getRoomIdBySlug(msg.slug);
+        if (!roomId) return; // room doesn't exist, silently drop (or send error msg)
+        ws.roomId = roomId;
+        broadcaster.addToRoom(roomId, ws);
+        broadcaster.subscribe(roomId);
+        break;
       }
-    });
+
+      case "leave_room": {
+        broadcaster.removeFromRoom(msg.roomId, ws);
+        ws.roomId = undefined;
+        break;
+      }
+
+      case "chat": {
+        if (ws.roomId !== msg.roomId) return; // must be joined to this exact room
+        await prismaClient.chat.create({
+          data: {
+            roomId: msg.roomId,
+            message: msg.message,
+            userId: ws.userId!,
+          },
+        });
+        broadcaster.publish(msg.roomId, msg, ws.userId);
+        break;
+      }
+
+      case "draw": {
+        if (ws.roomId !== msg.roomId) return;
+        broadcaster.publish(msg.roomId, msg, ws.userId);
+        break;
+      }
+    }
+  });
+
+  ws.on("close", () => {
+    if (ws.roomId) broadcaster.removeFromRoom(ws.roomId, ws);
   });
 });
+
+console.log("ws-backend listening on 8080");
