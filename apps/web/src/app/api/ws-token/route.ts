@@ -12,9 +12,9 @@ export async function GET() {
   }
 
   const token = jwt.sign(
-    { sub: session.user.id, email: session.user.email },
+    { userId: session.user.id, email: session.user.email },
     WS_JWT_SECRET,
-    { expiresIn: '5m' }
+    { expiresIn: '45m' }
   );
 
   return Response.json({ token });
