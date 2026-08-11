@@ -13,14 +13,17 @@
   "dependencies": {
     "@repo/ui": "workspace:*",
     "@repo/zod-validation": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.3",
     "bcryptjs": "^3.0.2",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.19.2",
     "next": "^15.5.0",
     "next-auth": "^4.24.13",
+    "postcss": "^8.5.26",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "resend": "^6.4.0"
+    "resend": "^6.4.0",
+    "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
