@@ -72,10 +72,10 @@ export const authOptions: NextAuthOptions = {
 			},
 		}),
 	],
-	// pages: {
-	// 	signIn: '/signin',
+	pages: {
+		signIn: '/signin',
 	// 	signOut: '/auth/signout',
-	// },
+	},
 	callbacks: {
 		async signIn({ user, account }) {
 			if (account?.provider === 'google' || account?.provider === 'github') {
@@ -117,4 +117,4 @@ export const authOptions: NextAuthOptions = {
 	session: {
 		strategy: 'jwt',
 	},
-};
+}

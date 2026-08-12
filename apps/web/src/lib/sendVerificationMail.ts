@@ -8,7 +8,7 @@ interface VerificationEmailProps {
 export async function sendVerificationEmail({ email, otp }: VerificationEmailProps): Promise<ApiResponse<void>> {
 	try {
 		const { data, error } = await resend.emails.send({
-			from: 'Acme <onboarding@resend.dev>',
+			from: 'DevKrafts <onboarding@devkraft.studio>',
 			to: email,
 			subject: 'OTP Verification Code',
 			html: `<strong>Your OTP code is: ${otp}</strong>`,

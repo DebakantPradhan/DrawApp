@@ -3,7 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    "./*": "./src/*.tsx"
+    "./button": "./src/components/ui/button.tsx",
+    "./input": "./src/components/ui/input.tsx",
+    "./label": "./src/components/ui/label.tsx",
+    "./card": "./src/components/ui/card.tsx",
+    "./cn": "./src/lib/utils.ts",
+    "./globals.css": "./src/styles/globals.css",
+    "./auth-card": "./src/components/auth-card.tsx"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
@@ -20,6 +26,7 @@
     "typescript": "5.9.2"
   },
   "dependencies": {
+    "@base-ui/react": "^1.7.0",
     "@tailwindcss/postcss": "^4.3.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

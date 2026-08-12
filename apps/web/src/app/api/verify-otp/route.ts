@@ -18,6 +18,7 @@ export async function POST(request: Request) {
 
     const isExpired = user.verifyCodeExpiry && user.verifyCodeExpiry < new Date();
     if (isExpired) {
+      await UserModel.deleteOne({ email }); // Delete the user if OTP is expired
       return Response.json({ message: 'OTP expired, please sign up again' }, { status: 410 });
     }
 
@@ -30,8 +31,8 @@ export async function POST(request: Request) {
     user.verifyCodeExpiry = undefined;
     await user.save();
 
-    return Response.json({ message: 'Email verified successfully' }, { status: 200 });
+    return Response.json({ success: true, message: 'Email verified successfully' }, { status: 200 });
   } catch (error: any) {
-    return Response.json({ message: 'Verification failed', error: error.message }, { status: 500 });
+    return Response.json({ success: false, message: 'Verification failed', error: error.message }, { status: 500 });
   }
 }
