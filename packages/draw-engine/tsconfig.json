@@ -1,0 +1,12 @@
+{
+	"extends": "@repo/typescript-config/react-library.json",
+	"compilerOptions": {
+		"outDir": "dist",
+		"rootDir": "./",
+		"paths": {
+			"@/*": ["./src/*"]
+		}
+	},
+	"include": ["src", "src/lib"],
+	"exclude": ["node_modules", "dist"]
+}
