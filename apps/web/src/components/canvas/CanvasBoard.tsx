@@ -1,33 +1,12 @@
-"use client";
+'use client';
 
-import { useRef, useState } from "react";
-import { useCanvasEngine } from "@/hooks/useCanvasEngine";
-import { Toolbar } from "./Toolbar";
-import { ToolType } from "@repo/canvas-engine/types";
-import { EngineCallbacks } from "@repo/canvas-engine/engine";
+import { useCanvasDrawing } from '@/hooks/useCanvasDrawing';
+import { useRef } from 'react';
 
-export function CanvasBoard({
-  callbacks,
-  statusBanner,
-}: {
-  callbacks?: EngineCallbacks;
-  statusBanner?: React.ReactNode;
-}) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [tool, setTool] = useState<ToolType>("select");
+export function CanvasBoard() {
+	const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const engineRef = useCanvasEngine(canvasRef, callbacks);
+	useCanvasDrawing(canvasRef);
 
-  function handleToolChange(t: ToolType) {
-    setTool(t);
-    engineRef.current?.setTool(t);
-  }
-
-  return (
-    <div style={{ position: "relative", height: "100vh", width: "100vw", overflow: "hidden" }}>
-      <canvas ref={canvasRef} />
-      <Toolbar selectedTool={tool} onSelect={handleToolChange} />
-      {statusBanner}
-    </div>
-  );
+	return <canvas ref={canvasRef} height={1080} width={1920} />;
 }

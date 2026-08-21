@@ -1,16 +1,22 @@
 {
-  "name": "draw-engine",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "devDependencies": {
-    "@repo/typescript-config": "workspace:*"
-  }
+	"name": "@repo/draw-engine",
+	"version": "1.0.0",
+	"description": "",
+	"main": "src/index.ts",
+	"exports": {
+		".": "./src/index.ts",
+		"./shape": "./src/shape.ts",
+		"./renderer": "./src/renderer.ts",
+		"./scene": "./src/scene.ts"
+	},
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"type": "module",
+	"devDependencies": {
+		"@repo/typescript-config": "workspace:*"
+	}
 }
