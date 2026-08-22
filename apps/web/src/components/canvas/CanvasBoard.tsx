@@ -1,12 +1,38 @@
 'use client';
 
 import { useCanvasDrawing } from '@/hooks/useCanvasDrawing';
-import { useRef } from 'react';
+import type { CanvasDebugState } from '@/hooks/useCanvasDrawing';
+import { useRef, useState } from 'react';
 
 export function CanvasBoard() {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
+	const [debug, setDebug] = useState<CanvasDebugState | null>(null);
 
-	useCanvasDrawing(canvasRef);
+	useCanvasDrawing(canvasRef, setDebug);
 
-	return <canvas ref={canvasRef} height={1080} width={1920} />;
+	return (
+		<div style={{ width: '100%', height: '100vh', position: 'relative' }}>
+			<canvas
+				ref={canvasRef}
+				style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }}
+			/>
+			{debug && (
+				<pre
+					style={{
+						position: 'absolute',
+						top: 12,
+						left: 12,
+						margin: 0,
+						padding: 10,
+						color: '#17202a',
+						background: 'rgba(255, 255, 255, 0.88)',
+						font: '12px/1.45 monospace',
+						pointerEvents: 'none',
+					}}
+				>
+					{`CSS:      ${debug.cssWidth} x ${debug.cssHeight}\nBitmap:   ${debug.bitmapWidth} x ${debug.bitmapHeight}\nDPR:      ${debug.dpr.toFixed(2)}\nCamera:   scroll(${debug.camera.scrollX.toFixed(1)}, ${debug.camera.scrollY.toFixed(1)}) zoom ${debug.camera.zoom.toFixed(2)}\nViewport: ${debug.viewport ? `(${debug.viewport.x.toFixed(1)}, ${debug.viewport.y.toFixed(1)}) CSS px` : '-'}\nScene:    ${debug.scene ? `(${debug.scene.x.toFixed(1)}, ${debug.scene.y.toFixed(1)})` : '-'}`}
+				</pre>
+			)}
+		</div>
+	);
 }
