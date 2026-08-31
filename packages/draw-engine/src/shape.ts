@@ -1,13 +1,6 @@
-export type RectShape = {
-  id: string;
-  type: "rect";
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
+import {EllipseShape , RectShape , RectGeometry , EllipseGeometry} from "./shapeTypes"
 
-export type RectGeometry = Omit<RectShape, "id" | "type">;
+
 
 export function createRectGeometry(
   startX: number,
@@ -34,6 +27,40 @@ export function createRectShape(
   return {
     id: crypto.randomUUID(),
     type: "rect",
+    ...geometry,
+  };
+}
+
+export function createEllipseGeometry(
+  startX: number,
+  startY: number,
+  currentX: number,
+  currentY: number
+): EllipseGeometry {
+  const x = Math.min(startX, currentX);
+  const y = Math.min(startY, currentY);
+  const width = Math.abs(currentX - startX);
+  const height = Math.abs(currentY - startY);
+
+  return {
+    x: x + width / 2,
+    y: y + height / 2,
+    radiusX: width / 2,
+    radiusY: height / 2,
+  };
+}
+
+export function createEllipseShape(
+  startX: number,
+  startY: number,
+  currentX: number,
+  currentY: number
+): EllipseShape {
+  const geometry = createEllipseGeometry(startX, startY, currentX, currentY);
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'ellipse',
     ...geometry,
   };
 }

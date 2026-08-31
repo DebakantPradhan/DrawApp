@@ -9,6 +9,7 @@ export function CanvasBoard() {
 	const [debug, setDebug] = useState<CanvasDebugState | null>(null);
 
 	useCanvasDrawing(canvasRef, setDebug);
+	// const setTool = 
 
 	return (
 		<div style={{ width: '100%', height: '100vh', position: 'relative' }}>
@@ -16,6 +17,18 @@ export function CanvasBoard() {
 				ref={canvasRef}
 				style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }}
 			/>
+			{/* <div style={{
+						position: 'absolute',
+						top: 12,
+						left: 12,
+						margin: 0,
+						padding: 10,
+						color: '#17202a',
+						background: 'rgba(255, 255, 255, 0.88)'}}>
+							<button onClick={() => setTool('rectangle')}>Rectangle</button>
+<button onClick={() => setTool('ellipse')}>Ellipse</button>
+
+			</div> */}
 			{debug && (
 				<pre
 					style={{

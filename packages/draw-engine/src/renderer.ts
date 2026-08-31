@@ -1,10 +1,10 @@
-import type { RectShape } from './shape.js';
 import type { Camera } from './camera.js';
+import type { Shape } from './shapeTypes.js';
 
-export function renderRectShapes(
+export function renderShapes(
 	context: CanvasRenderingContext2D,
 	canvas: HTMLCanvasElement,
-	shapes: RectShape[],
+	shapes: Shape[],
 	camera: Camera,
 	dpr: number
 ) {
@@ -20,6 +20,14 @@ export function renderRectShapes(
 	);
 
 	for (const shape of shapes) {
-		context.strokeRect(shape.x, shape.y, shape.width, shape.height);
+		if (shape.type === 'rect') {
+			context.strokeRect(shape.x, shape.y, shape.width, shape.height);
+			continue;
+		}
+		if (shape.type === 'ellipse') {
+			context.beginPath();
+			context.ellipse(shape.x, shape.y, shape.radiusX, shape.radiusY, 0, 0, Math.PI * 2);
+			context.stroke();
+		}
 	}
 }

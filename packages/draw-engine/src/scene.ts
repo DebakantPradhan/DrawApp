@@ -1,13 +1,13 @@
-import type { RectShape } from "./shape.js";
+import type { Shape } from "./shapeTypes.js";
 
 export class Scene {
-  private shapes: RectShape[] = [];
+  private shapes: Shape[] = [];
 
-  getShapes(): RectShape[] {
+  getShapes(): Shape[] {
     return [...this.shapes];
   }
 
-  addShape(shape: RectShape): void {
+  addShape(shape: Shape): void {
     this.shapes.push(shape);
   }
 
@@ -15,7 +15,7 @@ export class Scene {
     this.shapes = this.shapes.filter((shape) => shape.id !== id);
   }
 
-  replaceAll(shapes: RectShape[]): void {
+  replaceAll(shapes: Shape[]): void {
     this.shapes = [...shapes];
   }
 }

@@ -8,7 +8,9 @@
 		"./shape": "./src/shape.ts",
 		"./renderer": "./src/renderer.ts",
 		"./scene": "./src/scene.ts",
-		"./camera": "./src/camera.ts"
+		"./camera": "./src/camera.ts",
+		"./tools": "./src/tools/index.ts",
+		"./shapeTypes":"./src/shapeTypes.ts"
 	},
 	"scripts": {
 		"test": "echo \"Error: no test specified\" && exit 1"
