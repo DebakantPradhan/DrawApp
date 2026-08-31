@@ -2,7 +2,7 @@ import { defaultCamera, viewportToScene, type Camera } from '@repo/draw-engine/c
 import { createRectGeometry, createRectShape } from '@repo/draw-engine/shape';
 import { renderShapes } from '@repo/draw-engine/renderer';
 import { Scene } from '@repo/draw-engine/scene';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 import type { Tool } from '@repo/draw-engine/tools';
 import { RectangleTool } from '@repo/draw-engine/tools';
@@ -34,7 +34,7 @@ const initialDebugState: CanvasDebugState = {
 export function useCanvasDrawing(
 	canvasRef: RefObject<HTMLCanvasElement | null>,
 	onDebugState?: (state: CanvasDebugState) => void
-) {
+): { setTool: (type: 'rectangle' | 'ellipse') => void } {
 	const sceneRef = useRef(new Scene());
 	const debugStateRef = useRef(initialDebugState);
 	const debugCallbackRef = useRef(onDebugState);
@@ -42,6 +42,28 @@ export function useCanvasDrawing(
 
 	const currentToolRef = useRef<Tool | null>(null);
 	const previewRef = useRef<Shape | null>(null);
+	const redrawRef = useRef<(() => void) | null>(null);
+
+	const setTool = useCallback((type: 'rectangle' | 'ellipse') => {
+		if (type === 'rectangle') {
+			currentToolRef.current = new RectangleTool({
+				scene: sceneRef.current,
+				onPreview: (shape) => {
+					previewRef.current = shape;
+					redrawRef.current?.();
+				},
+			});
+			return;
+		}
+
+		currentToolRef.current = new EllipseTool({
+			scene: sceneRef.current,
+			onPreview: (shape) => {
+				previewRef.current = shape;
+				redrawRef.current?.();
+			},
+		});
+	}, []);
 
 	useEffect(() => {
 		const canvasElement = canvasRef.current;
@@ -109,27 +131,6 @@ export function useCanvasDrawing(
 			drawingContext.restore();
 		}
 
-		const setTool = (type: 'rectangle' | 'ellipse') => {
-			if (type === 'rectangle') {
-				currentToolRef.current = new RectangleTool({
-					scene: sceneRef.current,
-					onPreview: (shape) => {
-						previewRef.current = shape;
-						redraw();
-					},
-				});
-				return;
-			}
-
-			currentToolRef.current = new EllipseTool({
-				scene: sceneRef.current,
-				onPreview: (shape) => {
-					previewRef.current = shape;
-					redraw();
-				},
-			});
-		};
-
 		function redraw() {
 			// renderRectShapes(drawingContext, canvas, sceneRef.current.getShapes(), camera, dpr);
 			renderShapes(drawingContext, canvas, sceneRef.current.getShapes(), camera, dpr);
@@ -162,6 +163,9 @@ export function useCanvasDrawing(
 
 			drawCoordinateSystem();
 		}
+
+		// Store redraw in ref so setTool can call it from outside
+		redrawRef.current = redraw;
 
 		function resize() {
 			const bounds = canvas.getBoundingClientRect();
@@ -322,7 +326,7 @@ export function useCanvasDrawing(
 			if (event.code === 'Space') spacePressed = false;
 		}
 
-		setTool('ellipse');
+		setTool('rectangle');
 
 		canvas.addEventListener('pointerdown', handlePointerDown);
 		canvas.addEventListener('pointermove', handlePointerMove);
@@ -345,5 +349,7 @@ export function useCanvasDrawing(
 			window.removeEventListener('keydown', handleKeyDown);
 			window.removeEventListener('keyup', handleKeyUp);
 		};
-	}, [canvasRef]);
+	}, [canvasRef, setTool]);
+
+	return { setTool };
 }

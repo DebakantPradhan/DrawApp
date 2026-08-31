@@ -8,8 +8,7 @@ export function CanvasBoard() {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const [debug, setDebug] = useState<CanvasDebugState | null>(null);
 
-	useCanvasDrawing(canvasRef, setDebug);
-	// const setTool = 
+	const { setTool } = useCanvasDrawing(canvasRef, setDebug);
 
 	return (
 		<div style={{ width: '100%', height: '100vh', position: 'relative' }}>
@@ -17,18 +16,32 @@ export function CanvasBoard() {
 				ref={canvasRef}
 				style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none' }}
 			/>
-			{/* <div style={{
-						position: 'absolute',
-						top: 12,
-						left: 12,
-						margin: 0,
-						padding: 10,
-						color: '#17202a',
-						background: 'rgba(255, 255, 255, 0.88)'}}>
-							<button onClick={() => setTool('rectangle')}>Rectangle</button>
-<button onClick={() => setTool('ellipse')}>Ellipse</button>
-
-			</div> */}
+			<div style={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: '8px' }}>
+				<button
+					onClick={() => setTool('rectangle')}
+					style={{
+						padding: '8px 12px',
+						backgroundColor: '#374151',
+						color: '#f3f4f6',
+						border: 'none',
+						cursor: 'pointer',
+					}}
+				>
+					Rectangle
+				</button>
+				<button
+					onClick={() => setTool('ellipse')}
+					style={{
+						padding: '8px 12px',
+						backgroundColor: '#374151',
+						color: '#f3f4f6',
+						border: 'none',
+						cursor: 'pointer',
+					}}
+				>
+					Ellipse
+				</button>
+			</div>
 			{debug && (
 				<pre
 					style={{
