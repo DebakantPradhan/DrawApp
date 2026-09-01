@@ -1,8 +1,8 @@
 import { createRectShape } from '../shape';
 import type { RectShape } from '../shapeTypes';
 import type { Scene } from '../scene';
-import type { Tool, ScenePoint } from './types';
-
+import type { Tool  } from './types';
+import type { ScenePoint } from '../types';
 type RectangleToolOptions = {
 	scene: Scene;
 	onPreview?: (shape: RectShape | null) => void;

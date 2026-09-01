@@ -41,6 +41,18 @@ export function CanvasBoard() {
 				>
 					Ellipse
 				</button>
+				<button
+					onClick={() => setTool('select')}
+					style={{
+						padding: '8px 12px',
+						backgroundColor: '#1f2937',
+						color: '#f3f4f6',
+						border: 'none',
+						cursor: 'pointer',
+					}}
+				>
+					Select
+				</button>
 			</div>
 			{debug && (
 				<pre

@@ -1,7 +1,8 @@
 import { createEllipseShape } from '../shape';
 import type { EllipseShape } from '../shapeTypes';
 import type { Scene } from '../scene';
-import type { Tool, ScenePoint } from './types';
+import type { Tool } from './types';
+import type { ScenePoint } from '../types';
 
 type EllipseToolOptions = {
 	scene: Scene;

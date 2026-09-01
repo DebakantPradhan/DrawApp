@@ -1,13 +1,18 @@
 import { defaultCamera, viewportToScene, type Camera } from '@repo/draw-engine/camera';
-import { createRectGeometry, createRectShape } from '@repo/draw-engine/shape';
 import { renderShapes } from '@repo/draw-engine/renderer';
 import { Scene } from '@repo/draw-engine/scene';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 import type { Tool } from '@repo/draw-engine/tools';
-import { RectangleTool } from '@repo/draw-engine/tools';
-import { EllipseTool } from '@repo/draw-engine/tools';
+import { RectangleTool, EllipseTool, SelectTool } from '@repo/draw-engine/tools';
 import type { Shape } from '@repo/draw-engine/shapeTypes';
+
+type SelectionPreview = {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+};
 
 export type CanvasDebugState = {
 	cssWidth: number;
@@ -34,17 +39,24 @@ const initialDebugState: CanvasDebugState = {
 export function useCanvasDrawing(
 	canvasRef: RefObject<HTMLCanvasElement | null>,
 	onDebugState?: (state: CanvasDebugState) => void
-): { setTool: (type: 'rectangle' | 'ellipse') => void } {
+): { setTool: (type: 'rectangle' | 'ellipse' | 'select') => void } {
 	const sceneRef = useRef(new Scene());
 	const debugStateRef = useRef(initialDebugState);
 	const debugCallbackRef = useRef(onDebugState);
 	debugCallbackRef.current = onDebugState;
 
 	const currentToolRef = useRef<Tool | null>(null);
-	const previewRef = useRef<Shape | null>(null);
+	const previewRef = useRef<Shape | SelectionPreview | null>(null);
+	const selectedBoundsRef = useRef<SelectionPreview | null>(null);
+	const selectedShapeIdsRef = useRef<string[]>([]);
 	const redrawRef = useRef<(() => void) | null>(null);
 
-	const setTool = useCallback((type: 'rectangle' | 'ellipse') => {
+	const setTool = useCallback((type: 'rectangle' | 'ellipse' | 'select') => {
+		previewRef.current = null;
+		selectedBoundsRef.current = null;
+		selectedShapeIdsRef.current = [];
+		redrawRef.current?.();
+
 		if (type === 'rectangle') {
 			currentToolRef.current = new RectangleTool({
 				scene: sceneRef.current,
@@ -56,14 +68,73 @@ export function useCanvasDrawing(
 			return;
 		}
 
-		currentToolRef.current = new EllipseTool({
+		if (type === 'ellipse') {
+			currentToolRef.current = new EllipseTool({
+				scene: sceneRef.current,
+				onPreview: (shape) => {
+					previewRef.current = shape;
+					redrawRef.current?.();
+				},
+			});
+			return;
+		}
+
+		currentToolRef.current = new SelectTool({
 			scene: sceneRef.current,
-			onPreview: (shape) => {
-				previewRef.current = shape;
+			onSelect: (ids) => {
+				selectedShapeIdsRef.current = ids;
+				selectedBoundsRef.current = getSelectedBounds(sceneRef.current.getShapes(), ids);
+				redrawRef.current?.();
+			},
+			onPreview: (preview) => {
+				previewRef.current = preview;
 				redrawRef.current?.();
 			},
 		});
 	}, []);
+
+	function getSelectedBounds(shapes: Shape[], ids: string[]): SelectionPreview | null {
+		if (ids.length === 0) return null;
+
+		const selected = shapes.filter((shape) => ids.includes(shape.id));
+		if (selected.length === 0) return null;
+
+		let left = Number.POSITIVE_INFINITY;
+		let top = Number.POSITIVE_INFINITY;
+		let right = Number.NEGATIVE_INFINITY;
+		let bottom = Number.NEGATIVE_INFINITY;
+
+		for (const shape of selected) {
+			if (shape.type === 'rect') {
+				left = Math.min(left, shape.x);
+				top = Math.min(top, shape.y);
+				right = Math.max(right, shape.x + shape.width);
+				bottom = Math.max(bottom, shape.y + shape.height);
+				continue;
+			}
+
+			left = Math.min(left, shape.x - shape.radiusX);
+			top = Math.min(top, shape.y - shape.radiusY);
+			right = Math.max(right, shape.x + shape.radiusX);
+			bottom = Math.max(bottom, shape.y + shape.radiusY);
+		}
+
+		if (
+			!Number.isFinite(left) ||
+			!Number.isFinite(top) ||
+			!Number.isFinite(right) ||
+			!Number.isFinite(bottom)
+		) {
+			return null;
+		}
+
+		return {
+			x: left - 5,
+			y: top - 5,
+			width: right - left  + 10,
+			height: bottom - top + 10 ,
+		};
+	}
 
 	useEffect(() => {
 		const canvasElement = canvasRef.current;
@@ -132,30 +203,50 @@ export function useCanvasDrawing(
 		}
 
 		function redraw() {
-			// renderRectShapes(drawingContext, canvas, sceneRef.current.getShapes(), camera, dpr);
 			renderShapes(drawingContext, canvas, sceneRef.current.getShapes(), camera, dpr);
+			if (selectedBoundsRef.current) {
+				drawingContext.save();
+				drawingContext.strokeStyle = '#111827';
+				drawingContext.setLineDash([6, 4]);
+				drawingContext.strokeRect(
+					selectedBoundsRef.current.x,
+					selectedBoundsRef.current.y,
+					selectedBoundsRef.current.width,
+					selectedBoundsRef.current.height
+				);
+				drawingContext.setLineDash([]);
+				drawingContext.restore();
+			}
 			if (previewRef.current) {
 				const preview = previewRef.current;
-
 				drawingContext.save();
 				drawingContext.strokeStyle = '#d94b3d';
 
-				if (preview.type === 'rect') {
-					drawingContext.strokeRect(preview.x, preview.y, preview.width, preview.height);
-				}
+				if ('type' in preview) {
+					if (preview.type === 'rect') {
+						drawingContext.strokeRect(
+							preview.x,
+							preview.y,
+							preview.width,
+							preview.height
+						);
+					}
 
-				if (preview.type === 'ellipse') {
-					drawingContext.beginPath();
-					drawingContext.ellipse(
-						preview.x,
-						preview.y,
-						preview.radiusX,
-						preview.radiusY,
-						0,
-						0,
-						Math.PI * 2
-					);
-					drawingContext.stroke();
+					if (preview.type === 'ellipse') {
+						drawingContext.beginPath();
+						drawingContext.ellipse(
+							preview.x,
+							preview.y,
+							preview.radiusX,
+							preview.radiusY,
+							0,
+							0,
+							Math.PI * 2
+						);
+						drawingContext.stroke();
+					}
+				} else {
+					drawingContext.strokeRect(preview.x, preview.y, preview.width, preview.height);
 				}
 
 				drawingContext.restore();
@@ -218,7 +309,11 @@ export function useCanvasDrawing(
 			// startY = point.scene.y;
 
 			const scenePoint = point.scene;
-			currentToolRef.current?.onPointerDown(scenePoint);
+			currentToolRef.current?.onPointerDown(scenePoint, {
+				ctrlKey: event.ctrlKey,
+				metaKey: event.metaKey,
+				shiftKey: event.shiftKey,
+			});
 
 			canvas.setPointerCapture(event.pointerId);
 			log('pointerdown:draw-start', {
@@ -252,7 +347,11 @@ export function useCanvasDrawing(
 			}
 			if (!isDrawing) return;
 
-			currentToolRef.current?.onPointerMove(point.scene);
+			currentToolRef.current?.onPointerMove(point.scene, {
+				ctrlKey: event.ctrlKey,
+				metaKey: event.metaKey,
+				shiftKey: event.shiftKey,
+			});
 			redraw();
 			// const preview = createRectGeometry(startX, startY, point.scene.x, point.scene.y);
 			// drawingContext.strokeStyle = '#d94b3d';
@@ -277,15 +376,11 @@ export function useCanvasDrawing(
 			if (!isDrawing) return;
 			const point = getCanvasPoint(event);
 			if (!cancelled) {
-				// const shape = createRectShape(startX, startY, point.scene.x, point.scene.y);
-				// sceneRef.current.addShape(shape);
-				// log('pointerup:shape-saved', {
-				// 	shape,
-				// 	savedIn: 'scene coordinates',
-				// 	scene: sceneRef.current.getShapes(),
-				// 	formula: 'rendered = (scene - scroll) * zoom',
-				// });
-				currentToolRef.current?.onPointerUp(point.scene);
+				currentToolRef.current?.onPointerUp(point.scene, {
+					ctrlKey: event.ctrlKey,
+					metaKey: event.metaKey,
+					shiftKey: event.shiftKey,
+				});
 			}
 			isDrawing = false;
 			redraw();
@@ -326,7 +421,7 @@ export function useCanvasDrawing(
 			if (event.code === 'Space') spacePressed = false;
 		}
 
-		setTool('rectangle');
+		// setTool('rectangle');
 
 		canvas.addEventListener('pointerdown', handlePointerDown);
 		canvas.addEventListener('pointermove', handlePointerMove);
