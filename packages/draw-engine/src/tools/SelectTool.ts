@@ -43,9 +43,14 @@ export class SelectTool implements Tool {
 
 		if (hitShape) {
 			this.start = point;
+
+			const isAlreadySelected = this.selectedShapeIds.includes(hitShape.id);
 			const nextSelection = additive
 				? Array.from(new Set([...this.selectedShapeIds, hitShape.id]))
-				: [hitShape.id];
+				: isAlreadySelected
+					? [...this.selectedShapeIds]
+					: [hitShape.id];
+
 			this.setSelected(nextSelection);
 
 			this.moveState = {
