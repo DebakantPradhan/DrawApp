@@ -6,6 +6,7 @@ import type { Tool } from './types';
 type LineToolOptions = {
 	scene: Scene;
 	onPreview?: (shape: LineShape | null) => void;
+	onPersist?: () => void;
 };
 
 export class LineTool implements Tool {
@@ -46,5 +47,6 @@ export class LineTool implements Tool {
 		this.start = null;
 		this.preview = null;
 		this.options.onPreview?.(null);
+		this.options.onPersist?.();
 	}
 }

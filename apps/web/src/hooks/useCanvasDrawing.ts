@@ -3,12 +3,15 @@ import { Scene } from '@repo/draw-engine/scene';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 import type { Tool } from '@repo/draw-engine/tools';
-
+import type { Shape } from '@repo/draw-engine/shapeTypes'
 import { createDebugState, initialDebugState } from './canvas/debug';
 import { drawCanvasFrame } from './canvas/renderCanvas';
 import { getSelectedBounds } from './canvas/selection';
 import type { CanvasDebugState, SelectionPreview, ToolType } from './canvas/types';
 import { createCanvasTool, type CanvasToolPreview } from './canvas/toolFactory';
+
+const STORAGE_KEY = 'draw-app-canvas-v1';
+
 
 export type { CanvasDebugState } from './canvas/types';
 
@@ -27,6 +30,30 @@ export function useCanvasDrawing(
 	const selectedShapeIdsRef = useRef<string[]>([]);
 	const redrawRef = useRef<(() => void) | null>(null);
 
+	const persistScene = useCallback(() => {
+		if (typeof window === 'undefined') return;
+
+		const shapes = sceneRef.current.getShapes();
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(shapes));
+	}, []);
+
+	const hydrateScene = useCallback(() => {
+		if (typeof window === 'undefined') return;
+
+		try {
+			const raw = localStorage.getItem(STORAGE_KEY);
+			if (!raw) return;
+
+			const parsed = JSON.parse(raw) as Shape[];
+
+			if (Array.isArray(parsed)) {
+				sceneRef.current.loadShapes(parsed);
+			}
+		} catch (error) {
+			console.warn('Failed to load canvas state from localStorage', error);
+		}
+	}, []);
+
 	const setTool = useCallback((type: ToolType) => {
 		previewRef.current = null;
 		selectedBoundsRef.current = null;
@@ -43,8 +70,11 @@ export function useCanvasDrawing(
 				previewRef.current = shape;
 				redrawRef.current?.();
 			},
+			onPersist : () => {
+				persistScene();
+			},
 		});
-	}, []);
+	}, [persistScene]);
 
 	useEffect(() => {
 		const canvasElement = canvasRef.current;
@@ -254,6 +284,8 @@ export function useCanvasDrawing(
 		}
 
 		// setTool('rectangle');
+		hydrateScene();
+		redraw();
 
 		canvas.addEventListener('pointerdown', handlePointerDown);
 		canvas.addEventListener('pointermove', handlePointerMove);

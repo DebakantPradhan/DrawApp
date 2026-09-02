@@ -20,12 +20,14 @@ export function createCanvasTool(
 	callbacks: {
 		onPreview?: (preview: CanvasToolPreview | null) => void;
 		onSelect?: (ids: string[]) => void;
+		onPersist?: () => void;
 	}
 ): Tool {
 	if (type === 'rectangle') {
 		return new RectangleTool({
 			scene,
 			onPreview: (shape) => callbacks.onPreview?.(shape),
+			onPersist: () => callbacks.onPersist?.(),
 		});
 	}
 
@@ -33,6 +35,7 @@ export function createCanvasTool(
 		return new EllipseTool({
 			scene,
 			onPreview: (shape) => callbacks.onPreview?.(shape),
+			onPersist: () => callbacks.onPersist?.(),
 		});
 	}
 
@@ -40,6 +43,7 @@ export function createCanvasTool(
 		return new LineTool({
 			scene,
 			onPreview: (shape) => callbacks.onPreview?.(shape),
+			onPersist: () => callbacks.onPersist?.(),
 		});
 	}
 
@@ -47,6 +51,7 @@ export function createCanvasTool(
 		return new ArrowTool({
 			scene,
 			onPreview: (shape) => callbacks.onPreview?.(shape),
+			onPersist: () => callbacks.onPersist?.(),
 		});
 	}
 
@@ -54,6 +59,7 @@ export function createCanvasTool(
 		return new EraserTool({
 			scene,
 			onSelectionChange: () => callbacks.onSelect?.([]),
+			onPersist: () => callbacks.onPersist?.(),
 		});
 	}
 
@@ -61,5 +67,6 @@ export function createCanvasTool(
 		scene,
 		onSelect: (ids) => callbacks.onSelect?.(ids),
 		onPreview: (preview) => callbacks.onPreview?.(preview),
+		onPersist: () => callbacks.onPersist?.(),
 	});
 }

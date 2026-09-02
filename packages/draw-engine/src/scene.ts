@@ -18,4 +18,13 @@ export class Scene {
   replaceAll(shapes: Shape[]): void {
     this.shapes = [...shapes];
   }
+
+  toJSON(): Shape[] {
+        return [...this.shapes];
+    }
+
+  // new: hydrate from saved data
+  loadShapes(shapes: Shape[]): void {
+      this.shapes = Array.isArray(shapes) ? [...shapes] : [];
+  }
 }

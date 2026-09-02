@@ -1,11 +1,12 @@
 import { createRectShape } from '../shape';
 import type { RectShape } from '../shapeTypes';
 import type { Scene } from '../scene';
-import type { Tool  } from './types';
+import type { Tool } from './types';
 import type { ScenePoint } from '../types';
 type RectangleToolOptions = {
 	scene: Scene;
 	onPreview?: (shape: RectShape | null) => void;
+	onPersist?: () => void;
 };
 
 export class RectangleTool implements Tool {
@@ -44,5 +45,6 @@ export class RectangleTool implements Tool {
 		this.start = null;
 		this.preview = null;
 		this.options.onPreview?.(null);
+		this.options.onPersist?.();
 	}
 }

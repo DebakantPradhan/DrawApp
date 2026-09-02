@@ -6,6 +6,7 @@ import type { Tool } from './types';
 type ArrowToolOptions = {
 	scene: Scene;
 	onPreview?: (shape: ArrowShape | null) => void;
+	onPersist?: () => void;
 };
 
 export class ArrowTool implements Tool {
@@ -46,5 +47,6 @@ export class ArrowTool implements Tool {
 		this.start = null;
 		this.preview = null;
 		this.options.onPreview?.(null);
+		this.options.onPersist?.();
 	}
 }

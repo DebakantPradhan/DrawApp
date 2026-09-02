@@ -23,6 +23,7 @@ type SelectToolOptions = {
 	scene: Scene;
 	onSelect?: (shapeIds: string[]) => void;
 	onPreview?: (preview: SelectionRect | null) => void;
+	onPersist?: () => void;
 };
 
 export class SelectTool implements Tool {
@@ -130,10 +131,13 @@ export class SelectTool implements Tool {
 	onPointerUp(_point: ScenePoint, _event?: ToolPointerEvent): void {
 		this.start = null;
 		this.moveState = null;
+
 		if (this.selectionRectPreview) {
 			this.selectionRectPreview = null;
 			this.options.onPreview?.(null);
 		}
+
+		this.options.onPersist?.();
 	}
 }
 
