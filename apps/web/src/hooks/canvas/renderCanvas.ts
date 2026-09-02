@@ -82,6 +82,30 @@ export function drawCanvasFrame(
 				);
 				context.stroke();
 			}
+
+			if (preview.type === 'line' || preview.type === 'arrow') {
+				context.beginPath();
+				context.moveTo(preview.x1, preview.y1);
+				context.lineTo(preview.x2, preview.y2);
+				context.stroke();
+
+				if (preview.type === 'arrow') {
+					const angle = Math.atan2(preview.y2 - preview.y1, preview.x2 - preview.x1);
+					const size = 12;
+					context.beginPath();
+					context.moveTo(preview.x2, preview.y2);
+					context.lineTo(
+						preview.x2 - size * Math.cos(angle - Math.PI / 6),
+						preview.y2 - size * Math.sin(angle - Math.PI / 6)
+					);
+					context.moveTo(preview.x2, preview.y2);
+					context.lineTo(
+						preview.x2 - size * Math.cos(angle + Math.PI / 6),
+						preview.y2 - size * Math.sin(angle + Math.PI / 6)
+					);
+					context.stroke();
+				}
+			}
 		} else {
 			context.strokeRect(preview.x, preview.y, preview.width, preview.height);
 		}

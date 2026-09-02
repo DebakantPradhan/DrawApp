@@ -22,10 +22,18 @@ export function getSelectedBounds(shapes: Shape[], ids: string[]): SelectionPrev
 			continue;
 		}
 
-		left = Math.min(left, shape.x - shape.radiusX);
-		top = Math.min(top, shape.y - shape.radiusY);
-		right = Math.max(right, shape.x + shape.radiusX);
-		bottom = Math.max(bottom, shape.y + shape.radiusY);
+		if (shape.type === 'ellipse') {
+			left = Math.min(left, shape.x - shape.radiusX);
+			top = Math.min(top, shape.y - shape.radiusY);
+			right = Math.max(right, shape.x + shape.radiusX);
+			bottom = Math.max(bottom, shape.y + shape.radiusY);
+			continue;
+		}
+
+		left = Math.min(left, shape.x1, shape.x2);
+		top = Math.min(top, shape.y1, shape.y2);
+		right = Math.max(right, shape.x1, shape.x2);
+		bottom = Math.max(bottom, shape.y1, shape.y2);
 	}
 
 	if (

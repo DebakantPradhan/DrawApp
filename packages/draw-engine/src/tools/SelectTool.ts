@@ -13,7 +13,10 @@ type SelectionRect = {
 
 type MoveState = {
 	startPoint: ScenePoint;
-	originalPositions: Map<string, { x: number; y: number }>;
+	originalPositions: Map<
+		string,
+		{ x: number; y: number } | { x1: number; y1: number; x2: number; y2: number }
+	>;
 };
 
 type SelectToolOptions = {
@@ -59,7 +62,7 @@ export class SelectTool implements Tool {
 					this.options.scene
 						.getShapes()
 						.filter((shape) => nextSelection.includes(shape.id))
-						.map((shape) => [shape.id, { x: shape.x, y: shape.y }])
+						.map((shape) => [shape.id, getShapeOrigin(shape)])
 				),
 			};
 
@@ -87,8 +90,18 @@ export class SelectTool implements Tool {
 				const original = this.moveState.originalPositions.get(shape.id);
 				if (!original) continue;
 
-				shape.x = original.x + dx;
-				shape.y = original.y + dy;
+				if ('x' in original && 'y' in original) {
+					shape.x = original.x + dx;
+					shape.y = original.y + dy;
+					continue;
+				}
+
+				if ('x1' in original && 'y1' in original && 'x2' in original && 'y2' in original) {
+					shape.x1 = original.x1 + dx;
+					shape.y1 = original.y1 + dy;
+					shape.x2 = original.x2 + dx;
+					shape.y2 = original.y2 + dy;
+				}
 			}
 
 			this.options.onSelect?.(this.selectedShapeIds);
@@ -140,6 +153,19 @@ function rectIntersectsRect(a: ShapeBound, b: SelectionRect) {
 	);
 }
 
+function getShapeOrigin(shape: Shape) {
+	if (shape.type === 'rect' || shape.type === 'ellipse') {
+		return { x: shape.x, y: shape.y };
+	}
+
+	return {
+		x1: shape.x1,
+		y1: shape.y1,
+		x2: shape.x2,
+		y2: shape.y2,
+	};
+}
+
 function getShapeBounds(shape: Shape): ShapeBound {
 	if (shape.type === 'rect') {
 		return {
@@ -159,10 +185,16 @@ function getShapeBounds(shape: Shape): ShapeBound {
 		};
 	}
 
+	const left = Math.min(shape.x1, shape.x2);
+	const right = Math.max(shape.x1, shape.x2);
+	const top = Math.min(shape.y1, shape.y2);
+	const bottom = Math.max(shape.y1, shape.y2);
+	const padding = 8;
+
 	return {
-		x: -1,
-		y: -1,
-		width: -1,
-		height: -1,
+		x: left - padding,
+		y: top - padding,
+		width: right - left + padding * 2,
+		height: bottom - top + padding * 2,
 	};
 }

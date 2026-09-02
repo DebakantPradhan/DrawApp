@@ -42,10 +42,34 @@ export function CanvasBoard() {
 					Ellipse
 				</button>
 				<button
+					onClick={() => setTool('line')}
+					style={{
+						padding: '8px 12px',
+						backgroundColor: '#374151',
+						color: '#f3f4f6',
+						border: 'none',
+						cursor: 'pointer',
+					}}
+				>
+					Line
+				</button>
+				<button
+					onClick={() => setTool('arrow')}
+					style={{
+						padding: '8px 12px',
+						backgroundColor: '#374151',
+						color: '#f3f4f6',
+						border: 'none',
+						cursor: 'pointer',
+					}}
+				>
+					Arrow
+				</button>
+				<button
 					onClick={() => setTool('select')}
 					style={{
 						padding: '8px 12px',
-						backgroundColor: '#1f2937',
+						backgroundColor: '#7c3aed',
 						color: '#f3f4f6',
 						border: 'none',
 						cursor: 'pointer',
