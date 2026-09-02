@@ -1,6 +1,6 @@
 import type { Camera } from '@repo/draw-engine/camera';
 
-export type ToolType = 'rectangle' | 'ellipse' | 'select' | 'eraser';
+export type ToolType = 'rectangle' | 'ellipse' | 'select' | 'eraser' | 'line' | 'arrow';
 
 export type SelectionPreview = {
 	x: number;

@@ -54,6 +54,21 @@ export function useCanvasDrawing(
 		}
 	}, []);
 
+	function getCanvasCursor(type: ToolType): string {
+		switch (type) {
+			case 'eraser':
+				return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='10' fill='rgba(0,0,0,0.08)' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E") 18 18, none`;
+			case 'rectangle':
+			case 'ellipse':
+			case 'line':
+			case 'arrow':
+				return 'crosshair';
+			case 'select':
+			default:
+				return 'default';
+		}
+	}
+
 	const setTool = useCallback((type: ToolType) => {
 		previewRef.current = null;
 		selectedBoundsRef.current = null;
@@ -74,7 +89,11 @@ export function useCanvasDrawing(
 				persistScene();
 			},
 		});
-	}, [persistScene]);
+
+		if (canvasRef.current) {
+			canvasRef.current.style.cursor = getCanvasCursor(type);
+		}
+	}, [persistScene, canvasRef]);
 
 	useEffect(() => {
 		const canvasElement = canvasRef.current;
@@ -286,6 +305,7 @@ export function useCanvasDrawing(
 		// setTool('rectangle');
 		hydrateScene();
 		redraw();
+		canvasElement.style.cursor = getCanvasCursor('select');
 
 		canvas.addEventListener('pointerdown', handlePointerDown);
 		canvas.addEventListener('pointermove', handlePointerMove);
