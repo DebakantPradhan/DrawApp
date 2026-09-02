@@ -1,0 +1,37 @@
+import type { Shape } from '@repo/draw-engine/shapeTypes';
+import type { Scene } from '@repo/draw-engine/scene';
+import type { Tool } from '@repo/draw-engine/tools';
+import { EllipseTool, RectangleTool, SelectTool } from '@repo/draw-engine/tools';
+
+import type { SelectionPreview, ToolType } from './types';
+
+export type CanvasToolPreview = Shape | SelectionPreview;
+
+export function createCanvasTool(
+	type: ToolType,
+	scene: Scene,
+	callbacks: {
+		onPreview?: (preview: CanvasToolPreview | null) => void;
+		onSelect?: (ids: string[]) => void;
+	}
+): Tool {
+	if (type === 'rectangle') {
+		return new RectangleTool({
+			scene,
+			onPreview: (shape) => callbacks.onPreview?.(shape),
+		});
+	}
+
+	if (type === 'ellipse') {
+		return new EllipseTool({
+			scene,
+			onPreview: (shape) => callbacks.onPreview?.(shape),
+		});
+	}
+
+	return new SelectTool({
+		scene,
+		onSelect: (ids) => callbacks.onSelect?.(ids),
+		onPreview: (preview) => callbacks.onPreview?.(preview),
+	});
+}
