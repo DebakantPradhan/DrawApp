@@ -53,6 +53,18 @@ export function CanvasBoard() {
 				>
 					Select
 				</button>
+				<button
+					onClick={() => setTool('eraser')}
+					style={{
+						padding: '8px 12px',
+						backgroundColor: '#7c2d12',
+						color: '#f3f4f6',
+						border: 'none',
+						cursor: 'pointer',
+					}}
+				>
+					Eraser
+				</button>
 			</div>
 			{debug && (
 				<pre

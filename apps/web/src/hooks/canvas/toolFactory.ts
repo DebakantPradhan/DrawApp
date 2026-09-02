@@ -1,7 +1,7 @@
 import type { Shape } from '@repo/draw-engine/shapeTypes';
 import type { Scene } from '@repo/draw-engine/scene';
 import type { Tool } from '@repo/draw-engine/tools';
-import { EllipseTool, RectangleTool, SelectTool } from '@repo/draw-engine/tools';
+import { EllipseTool, EraserTool, RectangleTool, SelectTool } from '@repo/draw-engine/tools';
 
 import type { SelectionPreview, ToolType } from './types';
 
@@ -26,6 +26,13 @@ export function createCanvasTool(
 		return new EllipseTool({
 			scene,
 			onPreview: (shape) => callbacks.onPreview?.(shape),
+		});
+	}
+
+	if (type === 'eraser') {
+		return new EraserTool({
+			scene,
+			onSelectionChange: () => callbacks.onSelect?.([]),
 		});
 	}
 

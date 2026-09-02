@@ -3,7 +3,6 @@ import { Scene } from '@repo/draw-engine/scene';
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 import type { Tool } from '@repo/draw-engine/tools';
-import type { Shape } from '@repo/draw-engine/shapeTypes';
 
 import { createDebugState, initialDebugState } from './canvas/debug';
 import { drawCanvasFrame } from './canvas/renderCanvas';
@@ -61,8 +60,6 @@ export function useCanvasDrawing(
 		let isPanning = false;
 		let spacePressed = false;
 		//clean up
-		let startX = 0;
-		let startY = 0;
 		let lastPanViewport = { x: 0, y: 0 };
 
 		function log(label: string, details: Record<string, unknown> = {}) {
@@ -155,7 +152,7 @@ export function useCanvasDrawing(
 				pointerId: event.pointerId,
 				pointerType: event.pointerType,
 				buttons: event.buttons,
-				savedSceneStart: { x: startX, y: startY },
+				savedSceneStart: scenePoint,
 				formula: 'saved scene coordinates do not change when camera moves',
 			});
 		}
