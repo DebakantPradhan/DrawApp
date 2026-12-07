@@ -6,6 +6,7 @@ import type { ScenePoint } from '../types';
 type RectangleToolOptions = {
 	scene: Scene;
 	onPreview?: (shape: RectShape | null) => void;
+	onShapeCreated?: (shape: RectShape) => void;
 	onPersist?: () => void;
 };
 
@@ -41,6 +42,7 @@ export class RectangleTool implements Tool {
 
 		const shape = createRectShape(this.start.x, this.start.y, point.x, point.y);
 		this.options.scene.addShape(shape);
+		this.options.onShapeCreated?.(shape);
 
 		this.start = null;
 		this.preview = null;

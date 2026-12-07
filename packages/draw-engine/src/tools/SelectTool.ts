@@ -92,16 +92,20 @@ export class SelectTool implements Tool {
 				if (!original) continue;
 
 				if ('x' in original && 'y' in original) {
-					shape.x = original.x + dx;
-					shape.y = original.y + dy;
+					if (shape.type === 'rect' || shape.type === 'ellipse') {
+						shape.x = original.x + dx;
+						shape.y = original.y + dy;
+					}
 					continue;
 				}
 
 				if ('x1' in original && 'y1' in original && 'x2' in original && 'y2' in original) {
-					shape.x1 = original.x1 + dx;
-					shape.y1 = original.y1 + dy;
-					shape.x2 = original.x2 + dx;
-					shape.y2 = original.y2 + dy;
+					if (shape.type === 'line' || shape.type === 'arrow') {
+						shape.x1 = original.x1 + dx;
+						shape.y1 = original.y1 + dy;
+						shape.x2 = original.x2 + dx;
+						shape.y2 = original.y2 + dy;
+					}
 				}
 			}
 

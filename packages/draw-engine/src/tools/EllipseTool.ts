@@ -7,6 +7,7 @@ import type { ScenePoint } from '../types';
 type EllipseToolOptions = {
 	scene: Scene;
 	onPreview?: (shape: EllipseShape | null) => void;
+	onShapeCreated?: (shape: EllipseShape) => void;
 	onPersist?: () => void;
 };
 
@@ -47,6 +48,7 @@ export class EllipseTool implements Tool {
 
 		const shape = createEllipseShape(this.start.x, this.start.y, point.x, point.y);
 		this.options.scene.addShape(shape);
+		this.options.onShapeCreated?.(shape);
 
 		this.start = null;
 		this.preview = null;

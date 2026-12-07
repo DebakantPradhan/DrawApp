@@ -6,6 +6,7 @@ import type { Tool } from './types';
 type EraserToolOptions = {
 	scene: Scene;
 	onSelectionChange?: (ids: string[]) => void;
+	onShapeDeleted?: (id: string) => void;
     onPersist?: () => void;
 };
 
@@ -21,6 +22,7 @@ export class EraserTool implements Tool {
 
 		this.options.scene.removeShape(hitShape.id);
 		this.options.onSelectionChange?.([]);
+		this.options.onShapeDeleted?.(hitShape.id);
         this.options.onPersist?.();
 	}
 

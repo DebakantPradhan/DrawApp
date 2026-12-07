@@ -21,6 +21,8 @@ export function createCanvasTool(
 		onPreview?: (preview: CanvasToolPreview | null) => void;
 		onSelect?: (ids: string[]) => void;
 		onPersist?: () => void;
+		onShapeCreated?: (shape : Shape) => void;
+		onShapeDeleted?: (id : string) => void;
 	}
 ): Tool {
 	if (type === 'rectangle') {
@@ -28,6 +30,7 @@ export function createCanvasTool(
 			scene,
 			onPreview: (shape) => callbacks.onPreview?.(shape),
 			onPersist: () => callbacks.onPersist?.(),
+			onShapeCreated : (shape) => callbacks.onShapeCreated?.(shape)
 		});
 	}
 
@@ -36,6 +39,7 @@ export function createCanvasTool(
 			scene,
 			onPreview: (shape) => callbacks.onPreview?.(shape),
 			onPersist: () => callbacks.onPersist?.(),
+			onShapeCreated : (shape) => callbacks.onShapeCreated?.(shape)
 		});
 	}
 
@@ -44,6 +48,7 @@ export function createCanvasTool(
 			scene,
 			onPreview: (shape) => callbacks.onPreview?.(shape),
 			onPersist: () => callbacks.onPersist?.(),
+			onShapeCreated : (shape) => callbacks.onShapeCreated?.(shape)
 		});
 	}
 
@@ -52,6 +57,7 @@ export function createCanvasTool(
 			scene,
 			onPreview: (shape) => callbacks.onPreview?.(shape),
 			onPersist: () => callbacks.onPersist?.(),
+			onShapeCreated : (shape) => callbacks.onShapeCreated?.(shape)
 		});
 	}
 
@@ -60,6 +66,7 @@ export function createCanvasTool(
 			scene,
 			onSelectionChange: () => callbacks.onSelect?.([]),
 			onPersist: () => callbacks.onPersist?.(),
+			onShapeDeleted: (id) => callbacks.onShapeDeleted?.(id)
 		});
 	}
 

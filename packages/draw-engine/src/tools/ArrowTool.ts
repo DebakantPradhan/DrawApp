@@ -6,6 +6,7 @@ import type { Tool } from './types';
 type ArrowToolOptions = {
 	scene: Scene;
 	onPreview?: (shape: ArrowShape | null) => void;
+	onShapeCreated?: (shape: ArrowShape) => void;
 	onPersist?: () => void;
 };
 
@@ -36,14 +37,18 @@ export class ArrowTool implements Tool {
 
 	onPointerUp(point: ScenePoint): void {
 		if (!this.start) return;
-		this.options.scene.addShape({
+
+		const shape : ArrowShape = {
 			id: crypto.randomUUID(),
 			type: 'arrow',
 			x1: this.start.x,
 			y1: this.start.y,
 			x2: point.x,
 			y2: point.y,
-		});
+		}
+		this.options.scene.addShape(shape);
+		this.options.onShapeCreated?.(shape);
+
 		this.start = null;
 		this.preview = null;
 		this.options.onPreview?.(null);

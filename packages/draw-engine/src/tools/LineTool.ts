@@ -1,11 +1,12 @@
 import type { Scene } from '../scene';
 import type { ScenePoint } from '../types';
-import type { LineShape } from '../shapeTypes';
+import type { LineShape, Shape } from '../shapeTypes';
 import type { Tool } from './types';
 
 type LineToolOptions = {
 	scene: Scene;
 	onPreview?: (shape: LineShape | null) => void;
+	onShapeCreated?: (shape: LineShape) => void;
 	onPersist?: () => void;
 };
 
@@ -36,14 +37,18 @@ export class LineTool implements Tool {
 
 	onPointerUp(point: ScenePoint): void {
 		if (!this.start) return;
-		this.options.scene.addShape({
+
+		const shape : LineShape = {
 			id: crypto.randomUUID(),
 			type: 'line',
 			x1: this.start.x,
 			y1: this.start.y,
 			x2: point.x,
 			y2: point.y,
-		});
+		}
+		this.options.scene.addShape(shape);
+		this.options.onShapeCreated?.(shape);
+
 		this.start = null;
 		this.preview = null;
 		this.options.onPreview?.(null);
