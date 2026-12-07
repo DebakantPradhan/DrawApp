@@ -97,6 +97,36 @@ async function handleMessage(ws: AuthedWs, raw: import("ws").RawData) {
       break;
     }
 
+    case "update": {
+      if (ws.roomId !== msg.roomId) {
+        send(ws, { type: "error", reason: "not joined to this room" });
+        return;
+      }
+
+      const shape = msg.shape as { id?: unknown } | null;
+      if (!shape || typeof shape.id !== "string") {
+        send(ws, { type: "error", reason: "shape.id missing" });
+        return;
+      }
+
+      const { count } = await prismaClient.shape.updateMany({
+        where: { roomId: msg.roomId, shapeId: shape.id },
+        data: { data: msg.shape as any },
+      });
+
+      if (count === 0) {
+        send(ws, { type: "error", reason: "shape not found" });
+        return;
+      }
+
+      broadcaster.publish(
+        msg.roomId,
+        { type: "update", roomId: msg.roomId, shape: msg.shape, userId: ws.userId! },
+        ws
+      );
+      break;
+    }
+
     case "delete": {
       if (ws.roomId !== msg.roomId) {
         send(ws, { type: "error", reason: "not joined to this room" });
@@ -219,6 +249,5 @@ wss.on("connection", (ws: AuthedWs, req) => {
 //     if (ws.roomId) broadcaster.removeFromRoom(ws.roomId, ws);
 //   });
 // });
-
 
 console.log("ws-backend listening on 8080");

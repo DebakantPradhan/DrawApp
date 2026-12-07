@@ -13,17 +13,17 @@ type SelectionRect = {
 
 type MoveState = {
 	startPoint: ScenePoint;
-	originalPositions: Map<
-		string,
-		{ x: number; y: number } | { x1: number; y1: number; x2: number; y2: number }
-	>;
+	originalPositions: Map<string, ShapeOrigin>;
 };
+
+type ShapeOrigin = { x: number; y: number } | { x1: number; y1: number; x2: number; y2: number };
 
 type SelectToolOptions = {
 	scene: Scene;
 	onSelect?: (shapeIds: string[]) => void;
 	onPreview?: (preview: SelectionRect | null) => void;
 	onPersist?: () => void;
+	onShapesMoved?: (shapes: Shape[]) => void;
 };
 
 export class SelectTool implements Tool {
@@ -133,6 +133,18 @@ export class SelectTool implements Tool {
 	}
 
 	onPointerUp(_point: ScenePoint, _event?: ToolPointerEvent): void {
+		const moveState = this.moveState;
+		if (moveState) {
+			const movedShapes = this.options.scene.getShapes().filter((shape) => {
+				const original = moveState.originalPositions.get(shape.id);
+				return original !== undefined && hasShapeMoved(shape, original);
+			});
+
+			if (movedShapes.length > 0) {
+				this.options.onShapesMoved?.(movedShapes);
+			}
+		}
+
 		this.start = null;
 		this.moveState = null;
 
@@ -172,6 +184,23 @@ function getShapeOrigin(shape: Shape) {
 		x2: shape.x2,
 		y2: shape.y2,
 	};
+}
+
+function hasShapeMoved(shape: Shape, original: ShapeOrigin): boolean {
+	if ('x' in original) {
+		return (
+			(shape.type === 'rect' || shape.type === 'ellipse') &&
+			(shape.x !== original.x || shape.y !== original.y)
+		);
+	}
+
+	return (
+		(shape.type === 'line' || shape.type === 'arrow') &&
+		(shape.x1 !== original.x1 ||
+			shape.y1 !== original.y1 ||
+			shape.x2 !== original.x2 ||
+			shape.y2 !== original.y2)
+	);
 }
 
 function getShapeBounds(shape: Shape): ShapeBound {

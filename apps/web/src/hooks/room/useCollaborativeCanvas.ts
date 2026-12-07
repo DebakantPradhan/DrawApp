@@ -77,6 +77,13 @@ export default function useCollaborativeCanvas(
 					if (roomId === null) return;
 					send({ type: 'draw', roomId, shape });
 				},
+				onShapesMoved: (shapes) => {
+					const roomId = roomIdRef.current;
+					if (roomId === null) return;
+					for (const shape of shapes) {
+						send({ type: 'update', roomId, shape });
+					}
+				},
 				onShapeDeleted: (shapeId) => {
 					const roomId = roomIdRef.current;
 					if (roomId === null) return;

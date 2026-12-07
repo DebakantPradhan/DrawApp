@@ -54,6 +54,15 @@ export function useRoomSocket(
 						redrawRef.current?.();
 					}
 
+					if (msg.type === 'update') {
+						sceneRef.current.replaceAll(
+							sceneRef.current
+								.getShapes()
+								.map((shape) => (shape.id === msg.shape.id ? msg.shape : shape))
+						);
+						redrawRef.current?.();
+					}
+
 					if (msg.type === 'delete') {
 						sceneRef.current.removeShape(msg.shapeId);
 						redrawRef.current?.();

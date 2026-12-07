@@ -23,6 +23,7 @@ export function createCanvasTool(
 		onPersist?: () => void;
 		onShapeCreated?: (shape : Shape) => void;
 		onShapeDeleted?: (id : string) => void;
+		onShapesMoved?: (shapes: Shape[]) => void;
 	}
 ): Tool {
 	if (type === 'rectangle') {
@@ -75,5 +76,6 @@ export function createCanvasTool(
 		onSelect: (ids) => callbacks.onSelect?.(ids),
 		onPreview: (preview) => callbacks.onPreview?.(preview),
 		onPersist: () => callbacks.onPersist?.(),
+		onShapesMoved: (shapes) => callbacks.onShapesMoved?.(shapes),
 	});
 }
